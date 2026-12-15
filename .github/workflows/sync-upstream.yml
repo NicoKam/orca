@@ -1,0 +1,50 @@
+name: Sync upstream source
+run-name: Sync upstream (${{ inputs.request_id || github.event_name }})
+
+on:
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Unique identifier for this synchronization request
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream-source
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'NicoKam/orca' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+          show-progress: false
+      - name: Merge upstream and atomically update both source branches
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote add upstream https://github.com/stablyai/orca.git
+          git fetch --no-tags upstream refs/heads/main:refs/remotes/upstream/main
+          git fetch --no-tags origin \
+            refs/heads/main:refs/remotes/origin/main \
+            refs/heads/NicoKam/bots-workspace-switcher:refs/remotes/origin/NicoKam/bots-workspace-switcher
+          git switch --create sync-main refs/remotes/origin/main
+          git merge --no-edit refs/remotes/upstream/main
+          git switch --create sync-feature refs/remotes/origin/NicoKam/bots-workspace-switcher
+          git merge --no-edit sync-main
+          git push --atomic origin \
+            sync-main:refs/heads/main \
+            sync-feature:refs/heads/NicoKam/bots-workspace-switcher
