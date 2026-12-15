@@ -12,7 +12,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: sync-upstream-source
@@ -30,11 +30,26 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           show-progress: false
+      - name: Create a short-lived token for this repository only
+        id: app-token
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        with:
+          app-id: ${{ vars.ORCA_UPSTREAM_SYNC_APP_ID }}
+          private-key: ${{ secrets.ORCA_UPSTREAM_SYNC_APP_PRIVATE_KEY }}
+          owner: NicoKam
+          repositories: orca
+          permission-contents: write
+          permission-workflows: write
+          skip-token-revoke: false
+      - name: Verify the installation token is limited to NicoKam/orca
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: test "$(gh api installation/repositories --jq '.total_count == 1 and .repositories[0].full_name == "NicoKam/orca"')" = true
       - name: Preflight both branches without updating either remote
         id: preflight
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           set -euo pipefail
           test "$(gh api repos/NicoKam/orca --jq '.parent.full_name == "stablyai/orca" and .parent.default_branch == "main" and .default_branch == "main"')" = true
@@ -58,12 +73,12 @@ jobs:
       - name: Sync the feature branch through the official fork API
         id: feature
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: gh api --method POST repos/NicoKam/orca/merge-upstream -f branch=NicoKam/bots-workspace-switcher
       - name: Sync main through the official fork API
         id: main
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: gh api --method POST repos/NicoKam/orca/merge-upstream -f branch=main
       - name: Report both remote states and verify retained history and customizations
         if: always() && steps.preflight.outcome == 'success'
