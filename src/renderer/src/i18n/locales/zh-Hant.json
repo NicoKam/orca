@@ -1,4 +1,18 @@
 {
+  "quickSwitcher": {
+    "tabsTitle": "切換分頁",
+    "destinationsTitle": "切換 Bot 和工作區",
+    "search": "搜尋 Bot 和工作區...",
+    "noResults": "沒有相符的目標",
+    "current": "目前目標",
+    "tab": "分頁",
+    "bot": "Bot",
+    "workspace": "工作區",
+    "offline": "離線",
+    "connecting": "連線中",
+    "paused": "已暫停",
+    "needsYou": "需要你處理"
+  },
   "agentLaunch": {
     "connectSsh": "連線至此工作區的 SSH 主機，然後再試一次。",
     "sshUnavailable": "此 SSH 主機無法啟動終端工作階段。請在工作區中開啟終端，並在該處啟動代理程式。",
@@ -7044,10 +7058,6 @@
             "agentsLoading": "正在載入代理程式",
             "chatNotOnWindows": "Windows 尚不支援聊天",
             "chatUpdateRequired": "更新 CLI 以使用聊天"
-          },
-          "RecentTabSwitcher": {
-            "329638ff6f": "切換分頁",
-            "07ad4cd0b7": "切換分頁"
           },
           "SortableTab": {
             "ab19f603eb": "重新命名分頁 {{value0}}",
@@ -29026,6 +29036,7 @@
   "keybindings": {
     "title": {
       "worktreePalette": "全域搜尋",
+      "switchDestinations": "切換 Bot 和工作區",
       "worktreeNavigateUp": "上一個工作樹",
       "worktreeNavigateDown": "下一個工作樹",
       "workspaceCreate": "建立工作樹",
@@ -30366,6 +30377,7 @@
     }
   },
   "bots": {
+    "notFound": "Bot 已不存在",
     "sharedAgents": {
       "ownerOffline": "{{ownerName}} 的電腦已離線",
       "unshared": "此代理程式已不再分享。"

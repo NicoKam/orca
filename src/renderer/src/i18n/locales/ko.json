@@ -5995,10 +5995,6 @@
             "chatNotOnWindows": "Windows에서는 아직 채팅 불가",
             "chatUpdateRequired": "채팅하려면 CLI 업데이트"
           },
-          "RecentTabSwitcher": {
-            "329638ff6f": "탭 전환",
-            "07ad4cd0b7": "탭 전환"
-          },
           "SortableTab": {
             "ab19f603eb": "탭 이름 바꾸기 {{value0}}",
             "6df69d9388": "탭 닫기 {{value0}}",

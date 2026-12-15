@@ -7045,10 +7045,6 @@
             "chatNotOnWindows": "Windows'ta henüz sohbet yok",
             "chatUpdateRequired": "Sohbet: CLI'yi güncelle"
           },
-          "RecentTabSwitcher": {
-            "329638ff6f": "Sekme Değiştir",
-            "07ad4cd0b7": "Sekmeleri değiştir"
-          },
           "SortableTab": {
             "ab19f603eb": "{{value0}} sekmesini yeniden adlandır",
             "6df69d9388": "{{value0}} sekmesini kapat",

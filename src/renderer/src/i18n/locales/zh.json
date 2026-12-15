@@ -1,4 +1,18 @@
 {
+  "quickSwitcher": {
+    "tabsTitle": "切换标签页",
+    "destinationsTitle": "切换 Bot 和工作区",
+    "search": "搜索 Bot 和工作区...",
+    "noResults": "没有匹配的目标",
+    "current": "当前目标",
+    "tab": "标签页",
+    "bot": "Bot",
+    "workspace": "工作区",
+    "offline": "离线",
+    "connecting": "连接中",
+    "paused": "已暂停",
+    "needsYou": "需要你处理"
+  },
   "agentLaunch": {
     "connectSsh": "连接到此工作区的 SSH 主机，然后重试",
     "sshUnavailable": "此 SSH 主机无法启动终端会话。请在工作区中打开终端，并在那里启动智能体",
@@ -5994,10 +6008,6 @@
             "chatNotOverSsh": "SSH 下不支持聊天",
             "chatNotOnWindows": "Windows 暂不支持聊天",
             "chatUpdateRequired": "更新 CLI 以使用聊天"
-          },
-          "RecentTabSwitcher": {
-            "329638ff6f": "切换选项卡",
-            "07ad4cd0b7": "切换标签"
           },
           "SortableTab": {
             "ab19f603eb": "重命名选项卡 {{value0}}",
@@ -29026,6 +29036,7 @@
   "keybindings": {
     "title": {
       "worktreePalette": "全局搜索",
+      "switchDestinations": "切换 Bot 和工作区",
       "worktreeNavigateUp": "上一个工作树",
       "worktreeNavigateDown": "下一个工作树",
       "workspaceCreate": "创建工作树",
@@ -30423,6 +30434,7 @@
     "openDiff": "打开差异"
   },
   "bots": {
+    "notFound": "Bot 已不存在",
     "connectorBrowser": {
       "openIn": "打开方式…",
       "regularBrowser": "此电脑的默认浏览器",

@@ -7045,10 +7045,6 @@
             "chatNotOnWindows": "Unter Windows noch kein Chat",
             "chatUpdateRequired": "Chat: CLI aktualisieren"
           },
-          "RecentTabSwitcher": {
-            "329638ff6f": "Tab wechseln",
-            "07ad4cd0b7": "Zwischen Tabs wechseln"
-          },
           "SortableTab": {
             "ab19f603eb": "Tab {{value0}} umbenennen",
             "6df69d9388": "Tab {{value0}} schließen",

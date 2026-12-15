@@ -6716,10 +6716,6 @@
             "chatNotOnWindows": "Pas encore de chat sous Windows",
             "chatUpdateRequired": "Chat : mettre à jour le CLI"
           },
-          "RecentTabSwitcher": {
-            "329638ff6f": "Changer d'onglet",
-            "07ad4cd0b7": "Basculer entre les onglets"
-          },
           "SortableTab": {
             "ab19f603eb": "Renommer l'onglet {{value0}}",
             "6df69d9388": "Fermer l'onglet {{value0}}",

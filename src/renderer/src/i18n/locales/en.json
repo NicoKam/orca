@@ -1,4 +1,18 @@
 {
+  "quickSwitcher": {
+    "tabsTitle": "Switch tabs",
+    "destinationsTitle": "Switch bots and workspaces",
+    "search": "Search bots and workspaces...",
+    "noResults": "No matching destinations",
+    "current": "Current",
+    "tab": "Tab",
+    "bot": "Bot",
+    "workspace": "Workspace",
+    "offline": "Offline",
+    "connecting": "Connecting",
+    "paused": "Paused",
+    "needsYou": "Needs you"
+  },
   "queueBatch": {
     "changed": "The queue changed. Check the latest messages and try again.",
     "stopping": "Wait for the agent to stop before sending the queue.",
@@ -7058,10 +7072,6 @@
             "agentsLoading": "Loading agents",
             "chatNotOnWindows": "No chat on Windows yet",
             "chatUpdateRequired": "Update CLI for chat"
-          },
-          "RecentTabSwitcher": {
-            "329638ff6f": "Switch Tab",
-            "07ad4cd0b7": "Switch tabs"
           },
           "SortableTab": {
             "ab19f603eb": "Rename tab {{value0}}",
@@ -29317,6 +29327,7 @@
   "keybindings": {
     "title": {
       "worktreePalette": "Search everything",
+      "switchDestinations": "Switch bots and workspaces",
       "worktreeNavigateUp": "Previous worktree",
       "worktreeNavigateDown": "Next worktree",
       "workspaceCreate": "Create worktree",
@@ -30456,6 +30467,7 @@
     }
   },
   "bots": {
+    "notFound": "Bot no longer exists",
     "sharedAgents": {
       "ownerOffline": "{{ownerName}}’s computer is offline",
       "unshared": "This agent is no longer shared."
