@@ -1,5 +1,5 @@
 import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
-import { replayAppKeyDown } from '@/lib/keyboard/app-keyboard-router'
+import { replayAppKey } from '@/lib/keyboard/app-keyboard-router'
 import { activateTabNumberShortcut } from '@/lib/keyboard/tab-number-shortcuts'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
@@ -9,9 +9,9 @@ export function registerTabLifecycleIpcBridge(unsubs: (() => void)[]): void {
     // Why: a focused page is its own process, so main hands its tab chords back to run through
     // the same app shortcut owners a key pressed in Orca's own UI reaches.
     window.api.ui.onBrowserPageTabShortcut((input) =>
-      replayAppKeyDown(
+      replayAppKey(
         Object.assign(
-          new KeyboardEvent('keydown', {
+          new KeyboardEvent(input.type === 'keyUp' ? 'keyup' : 'keydown', {
             key: input.key,
             code: input.code,
             altKey: input.alt,

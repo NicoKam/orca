@@ -252,5 +252,28 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     searchKeywords: ['shortcut', 'editor', 'symbol', 'workspace', 'outline', 'jump', 'search'],
     // Why: editor-pane-only shortcut so Mod+T stays `tab.newTerminal` across the app.
     defaultBindings: platformBindings(['Mod+Shift+S'])
+  },
+  {
+    id: 'workspace.switchDestinations',
+    title: 'Switch bots and workspaces',
+    group: 'Global',
+    scope: 'global',
+    conflictGroups: [
+      'global',
+      'tabs',
+      'terminal',
+      'browser',
+      'editor',
+      'fileExplorer',
+      'composer',
+      'chat',
+      'settings',
+      'botItem'
+    ],
+    searchKeywords: ['shortcut', 'bot', 'workspace', 'switch', 'destination'],
+    defaultBindings: platformBindings(['Mod+Alt+K']),
+    implicitDefaultYields: true,
+    allowInTerminal: true,
+    allowInTextField: 'modifier-chords'
   }
 ]

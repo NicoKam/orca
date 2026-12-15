@@ -53,8 +53,8 @@ export function installAppKeyboardRouter(target: Window = window): void {
 }
 
 /** Runs a key that reached Orca outside this window (a focused page) through every app owner. */
-export function replayAppKeyDown(event: KeyboardEvent): void {
-  dispatch('keydown', event)
+export function replayAppKey(event: KeyboardEvent): void {
+  dispatch(event.type === 'keyup' ? 'keyup' : 'keydown', event)
 }
 
 /** `first` runs the owner ahead of every other one, for a key that must win wherever focus is. */

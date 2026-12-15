@@ -264,6 +264,7 @@ export function forwardGuestShortcutInput(
     // Why: replay into the renderer's own shortcut owners so a page answers these chords exactly as the rest of Orca does.
     const { key, code, alt, meta, control, shift, doubleTapModifier } = input
     const shortcut: BrowserPageTabShortcut = {
+      type: 'keyDown',
       key,
       code,
       alt,

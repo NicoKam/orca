@@ -223,7 +223,8 @@ export const KEYBINDING_DEFINITION_CORE_2: readonly KeybindingDefinition[] = [
     scope: 'tabs',
     searchKeywords: ['shortcut', 'tab', 'recent', 'mru', 'switch', 'last used'],
     defaultBindings: platformBindings(['Ctrl+Tab']),
-    allowInTerminal: true
+    allowInTerminal: true,
+    allowInTextField: 'modifier-chords'
   },
   {
     id: 'tab.nextTerminal',

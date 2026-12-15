@@ -79,6 +79,7 @@ export function CommandDialog({
   onCloseAutoFocus,
   contentClassName,
   overlayClassName,
+  overlayProps,
   surface = 'default',
   commandProps,
   ...props
@@ -90,6 +91,7 @@ export function CommandDialog({
   onCloseAutoFocus?: (e: Event) => void
   contentClassName?: string
   overlayClassName?: string
+  overlayProps?: Omit<React.ComponentProps<typeof DialogOverlay>, 'className'>
   /** `palette` is the larger full-search surface (worktree jump palette). */
   surface?: 'default' | 'palette'
   commandProps?: React.ComponentProps<typeof CommandPrimitive>
@@ -102,7 +104,7 @@ export function CommandDialog({
   return (
     <DialogPrimitive.Root {...props}>
       <DialogPrimitive.Portal container={usePortalContainer() ?? undefined}>
-        <DialogOverlay className={overlayClassName} />
+        <DialogOverlay className={overlayClassName} {...overlayProps} />
         <OverlayFocusScope value={scope}>
           <DialogPrimitive.Content
             data-slot="command-dialog-content"

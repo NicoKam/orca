@@ -1,4 +1,5 @@
 import { getKeybindingDefinition } from './definitions'
+import { isHeldTabActionRelease, matchHeldTabShortcut } from './held-tab-shortcut'
 import { isKeybindingAllowedInTerminal, isKeybindingPotentialTerminalConflict } from './effective'
 import { keybindingMatchesAction, matchKeybindingDigitIndex } from './matching'
 import type {
@@ -64,56 +65,15 @@ export function matchesRecentTabSwitcherChord(
   keybindings?: KeybindingOverrides,
   options: KeybindingMatchOptions = {}
 ): boolean {
-  const control = Boolean(input.control ?? input.ctrlKey)
-  const meta = Boolean(input.meta ?? input.metaKey)
-  const alt = Boolean(input.alt ?? input.altKey)
-  if (input.code !== 'Tab' || !control || meta || alt) {
-    return false
-  }
-  // Shift reverses the held Ctrl+Tab interaction; gate the family on its unshifted binding.
-  return keybindingMatchesAction(
-    'tab.previousRecent',
-    {
-      key: input.key,
-      code: input.code,
-      alt,
-      meta,
-      control,
-      shift: false,
-      altKey: alt,
-      metaKey: meta,
-      ctrlKey: control,
-      shiftKey: false
-    },
-    platform,
-    keybindings,
-    options
-  )
+  return matchHeldTabShortcut('tab.previousRecent', input, platform, keybindings, options) !== null
 }
 
-function isControlKey(input: WindowShortcutInput): boolean {
-  return (
-    input.code === 'ControlLeft' ||
-    input.code === 'ControlRight' ||
-    input.code === 'Control' ||
-    input.key === 'Control'
-  )
-}
-
-function isTabKey(input: WindowShortcutInput): boolean {
-  return input.code === 'Tab' || input.key === 'Tab'
-}
-
-export function isRecentTabSwitcherCommitRelease(input: WindowShortcutInput): boolean {
-  if (input.type !== 'keyUp' && input.type !== 'keyup') {
-    return false
-  }
-  if (isControlKey(input)) {
-    return true
-  }
-  const control = input.control ?? input.ctrlKey
-  // Some Electron surfaces release Tab after Control is already up; commit rather than strand the switcher.
-  return isTabKey(input) && control === false
+export function isRecentTabSwitcherCommitRelease(
+  input: WindowShortcutInput,
+  platform: NodeJS.Platform,
+  keybindings?: KeybindingOverrides
+): boolean {
+  return isHeldTabActionRelease('tab.previousRecent', input, platform, keybindings)
 }
 
 export function nativeZoomCommandMatchesKeybindings(

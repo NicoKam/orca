@@ -16,6 +16,7 @@ import { selectedExplorerFolderIncludeGlob } from '../../components/right-sideba
 import { useRunnablePluginCommands } from '@/lib/plugins/commands/plugin-command-board-alias'
 import { useAppStore } from '../../store/index'
 import { keybindingMatchesAction } from '../../../../shared/keybindings/matching'
+import { matchHeldTabShortcut } from '../../../../shared/keybindings/held-tab-shortcut'
 import type {
   KeybindingActionId,
   PhysicalModifierToken
@@ -132,14 +133,13 @@ export function useGlobalKeybindings(args: {
         return
       }
       const context = getKeybindingContext(input.target)
-
-      // Main also intercepts browser-guest shortcuts; renderer handlers cover local focus.
+      const matchOptions = { context, terminalShortcutPolicy }
 
       const matchShortcut = (actionId: KeybindingActionId): boolean =>
-        keybindingMatchesAction(actionId, input, shortcutPlatform, keybindings, {
-          context,
-          terminalShortcutPolicy
-        })
+        (actionId === 'workspace.switchDestinations' &&
+          matchHeldTabShortcut(actionId, input, shortcutPlatform, keybindings, matchOptions) !==
+            null) ||
+        keybindingMatchesAction(actionId, input, shortcutPlatform, keybindings, matchOptions)
       const notifyTerminalCapture = (actionId: KeybindingActionId): void => {
         if (context !== 'terminal' || (terminalShortcutPolicy ?? 'orca-first') !== 'orca-first') {
           return
@@ -204,7 +204,6 @@ export function useGlobalKeybindings(args: {
         return
       }
 
-      const matchOptions = { context, terminalShortcutPolicy }
       const targetYields = (actionId?: KeybindingActionId): boolean =>
         globalShortcutTargetYields(
           input,

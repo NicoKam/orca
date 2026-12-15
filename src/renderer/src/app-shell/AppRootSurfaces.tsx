@@ -71,6 +71,11 @@ import {
   WorkspaceCleanupDialog
 } from './root-surfaces/app-root-lazy-surfaces'
 
+const DestinationSwitcher = lazyWithRetry(
+  () => import('../components/tab-bar/recent-switcher/DestinationSwitcher'),
+  { reloadKey: 'destination-switcher' }
+)
+
 const WorkspaceCleanupSetupDialog = lazyWithRetry(
   () => import('../components/settings/workspace-cleanup/WorkspaceCleanupSetupDialog'),
   { reloadKey: 'workspace-cleanup-setup-dialog' }
@@ -220,6 +225,11 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
         {mountedLazyModalIds.has('quick-open') ? (
           <ModalBoundary boundaryId="modal.quick-open" resetKey={activeModal === 'quick-open'}>
             <QuickOpen />
+          </ModalBoundary>
+        ) : null}
+        {activeModal === 'destination-switcher' ? (
+          <ModalBoundary boundaryId="modal.destination-switcher" resetKey>
+            <DestinationSwitcher />
           </ModalBoundary>
         ) : null}
         {mountedLazyModalIds.has('worktree-palette') ? (

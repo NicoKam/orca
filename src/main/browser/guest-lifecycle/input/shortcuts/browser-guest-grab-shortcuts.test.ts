@@ -113,7 +113,7 @@ it('hands a default worktree chord the page reports outside its text fields to t
   }
   fromPage(GRAB_CHORD_REPORT, { token: live.token, revision: live.revision, input })
 
-  expect(sent).toEqual([['ui:browserPageTabShortcut', input]])
+  expect(sent).toEqual([['ui:browserPageTabShortcut', { ...input, type: 'keyDown' }]])
   stop()
 })
 

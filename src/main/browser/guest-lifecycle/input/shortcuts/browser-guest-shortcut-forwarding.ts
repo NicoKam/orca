@@ -1,3 +1,11 @@
+import { BrowserWindow } from 'electron'
+import { keybindingMatchesAction } from '../../../../../shared/keybindings/matching'
+import {
+  isHeldTabRelease,
+  matchHeldTabShortcut,
+  type HeldTabModifier
+} from '../../../../../shared/keybindings/held-tab-shortcut'
+import type { BrowserPageTabShortcut } from '../../../../../shared/browser/guest-lifecycle/browser-page-command-target'
 import { textInputOwnsComposition } from '../../../../../shared/keybindings/text-input-shortcut-policy'
 import { isAgentInjectingInput } from '../../../cdp/input/agent-input-injection'
 import {
@@ -57,8 +65,15 @@ export function setupGuestShortcutForwarding(args: {
   const floatingWorkspaceShortcutsActive = (): boolean =>
     getFloatingWorkspaceShortcutsActive?.() === true
   let ctrlTabSwitching = false
+  let destinationGesture: {
+    modifier: HeldTabModifier | null
+    renderer: Electron.WebContents
+  } | null = null
   const doubleTapDetector = new ModifierDoubleTapDetector()
-  const resetDoubleTapDetector = (): void => doubleTapDetector.reset()
+  const resetInputState = (): void => {
+    doubleTapDetector.reset()
+    destinationGesture = null
+  }
 
   const makeForwardContext = (browserTabId: string): GuestShortcutForwardContext => ({
     browserTabId,
@@ -94,6 +109,55 @@ export function setupGuestShortcutForwarding(args: {
     return browserTabId ? makeForwardContext(browserTabId) : null
   }
 
+  const forwardDestinationShortcut = (
+    browserTabId: string,
+    event: Electron.Event,
+    input: GuestShortcutInput
+  ): boolean => {
+    if (textInputOwnsComposition(input)) {
+      return false
+    }
+    const keybindings = getKeybindings?.()
+    const modifier = matchHeldTabShortcut(
+      'workspace.switchDestinations',
+      input,
+      process.platform,
+      keybindings
+    )
+    if (
+      !modifier &&
+      !keybindingMatchesAction('workspace.switchDestinations', input, process.platform, keybindings)
+    ) {
+      return false
+    }
+    const renderer = resolveRenderer(browserTabId)
+    const owner = renderer ? BrowserWindow.fromWebContents(renderer) : null
+    if (!renderer || !owner?.isFocused() || !guest.isFocused()) {
+      return true
+    }
+    const starting = destinationGesture?.renderer !== renderer
+    destinationGesture = { modifier, renderer }
+    // Transfer the real keyboard owner once, as the address-bar shortcut does; never activate another window.
+    if (starting && !renderer.isFocused()) {
+      renderer.focus()
+    }
+    const shortcut: BrowserPageTabShortcut = {
+      type: 'keyDown',
+      key: input.key,
+      code: input.code,
+      alt: input.alt,
+      meta: input.meta,
+      control: input.control,
+      shift: input.shift,
+      doubleTapModifier: input.doubleTapModifier
+    }
+    renderer.send('ui:browserPageTabShortcut', shortcut)
+    if (!modifier) {
+      event.preventDefault()
+    }
+    return true
+  }
+
   const handler = (event: Electron.Event, input: Electron.Input): void => {
     // Agent-injected keys must not trigger Orca actions (#20595).
     if (isAgentInjectingInput(guest)) {
@@ -105,8 +169,29 @@ export function setupGuestShortcutForwarding(args: {
     }
     const { browserTabId } = forwardContext
     const keybindings = getKeybindings?.()
+    if (destinationGesture?.modifier && isHeldTabRelease(input, destinationGesture.modifier)) {
+      const { renderer } = destinationGesture
+      destinationGesture = null
+      if (!renderer.isDestroyed() && BrowserWindow.fromWebContents(renderer)?.isFocused()) {
+        renderer.send('ui:browserPageTabShortcut', {
+          type: 'keyUp',
+          key: input.key,
+          code: input.code,
+          alt: input.alt,
+          meta: input.meta,
+          control: input.control,
+          shift: input.shift
+        } satisfies BrowserPageTabShortcut)
+      }
+      event.preventDefault()
+      return
+    }
+    if (input.type === 'keyDown' && forwardDestinationShortcut(browserTabId, event, input)) {
+      return
+    }
     if (
       input.type === 'keyDown' &&
+      !textInputOwnsComposition(input) &&
       matchesRecentTabSwitcherChord(input, process.platform, keybindings)
     ) {
       // Preventing Tab keydown suppresses the Control keyup that commits the switcher.
@@ -116,7 +201,10 @@ export function setupGuestShortcutForwarding(args: {
       return
     }
 
-    if (ctrlTabSwitching && isRecentTabSwitcherCommitRelease(input)) {
+    if (
+      ctrlTabSwitching &&
+      isRecentTabSwitcherCommitRelease(input, process.platform, keybindings)
+    ) {
       event.preventDefault()
       ctrlTabSwitching = false
       const renderer = resolveRenderer(browserTabId)
@@ -142,6 +230,9 @@ export function setupGuestShortcutForwarding(args: {
       )
       if (detected) {
         const doubleTapInput: GuestShortcutInput = { doubleTapModifier: detected.modifier }
+        if (forwardDestinationShortcut(browserTabId, event, doubleTapInput)) {
+          return
+        }
         forwardGuestShortcutInput(
           forwardContext,
           event,
@@ -188,12 +279,12 @@ export function setupGuestShortcutForwarding(args: {
 
   guest.on('before-input-event', handler)
   guest.on('zoom-changed', zoomCommandHandler)
-  guest.on('blur', resetDoubleTapDetector)
+  guest.on('blur', resetInputState)
   return () => {
     try {
       guest.off('before-input-event', handler)
       guest.off('zoom-changed', zoomCommandHandler)
-      guest.off('blur', resetDoubleTapDetector)
+      guest.off('blur', resetInputState)
     } catch {
       // The guest may already be destroyed.
     }

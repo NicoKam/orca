@@ -35,6 +35,7 @@ export type KeybindingActionId =
   | 'app.settings'
   | 'app.forceReload'
   | 'workspace.create'
+  | 'workspace.switchDestinations'
   | 'workspace.rename'
   | 'workspace.delete'
   | 'workspace.openBoard'
@@ -185,7 +186,7 @@ export type KeybindingDefinition = {
   defaultBindings: PlatformBindings
   allowInTerminal?: boolean
   // Leaving it out means a focused text field keeps every key.
-  allowInTextField?: 'non-default-chords'
+  allowInTextField?: 'non-default-chords' | 'modifier-chords'
   // The chat prompt mirrors the terminal, so it yields even the default chords.
   runsInChatPrompt?: boolean
   allowBareKeybindings?: boolean

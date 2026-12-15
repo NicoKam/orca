@@ -61,7 +61,7 @@ export function nativeChatPromptClaimsShortcut(
   if (input.doubleTapModifier) {
     return false
   }
-  if (key && ['enter', 'escape', 'tab'].includes(key)) {
+  if (key && ['enter', 'escape'].includes(key)) {
     return true
   }
   if (
@@ -71,6 +71,9 @@ export function nativeChatPromptClaimsShortcut(
       : keybindingRunsInTextField(actionId, input, platform))
   ) {
     return false
+  }
+  if (key === 'tab') {
+    return true
   }
   if (
     key &&

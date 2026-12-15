@@ -5,7 +5,7 @@ import type {
   KeybindingMatchOptions
 } from './types'
 import { DEFINITIONS_BY_ID, DIGIT_INDEX_KEY_PATTERN } from './definitions'
-import { canonicalizeParsedKeybinding, parseKeybinding } from './parser'
+import { canonicalizeParsedKeybinding, hasModifier, parseKeybinding } from './parser'
 import { digitKeyMatches } from './matching-key'
 import {
   getDefaultBindings,
@@ -35,13 +35,16 @@ export function keybindingMatchesAction(
   )
 }
 
-// Why: decided from the definition and the pressed chord, so re-saving a default never takes it from the field.
+// Field policy is per action: app switchers allow modifier chords; editing defaults stay with the field.
 export function keybindingRunsInTextField(
   actionId: KeybindingActionId,
   input: KeybindingInput,
   platform: NodeJS.Platform
 ): boolean {
   const definition = DEFINITIONS_BY_ID.get(actionId)
+  if (definition?.allowInTextField === 'modifier-chords') {
+    return hasModifier(input, 'control') || hasModifier(input, 'meta') || hasModifier(input, 'alt')
+  }
   return (
     definition?.allowInTextField === 'non-default-chords' &&
     !getDefaultBindings(definition, platform).some((binding) =>

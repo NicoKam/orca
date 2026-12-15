@@ -16,20 +16,22 @@ export function BotAvatar({
   bot,
   size,
   className,
-  style
+  style,
+  fallback
 }: {
   bot: Pick<Bot, 'id' | 'name' | 'avatar' | 'avatarColor' | 'avatarOutfit'> & BotOnHost
   /** 'large' for a picture over about 48 px, so an outfit draws its large art. */
   size?: BotPictureSize
   className?: string
   style?: React.CSSProperties
+  fallback?: React.ReactNode
 }): React.JSX.Element {
   const look = useBotAvatarLook(bot, size)
   return (
     <BotAvatarTile
       src={look.src}
       outfit={look.outfit}
-      fallback={botFallback(bot)}
+      fallback={fallback ?? botFallback(bot)}
       className={className}
       style={style}
       generating={useBotPictureGenerating(bot)}

@@ -25,6 +25,7 @@ import { isGitRepoKind } from '../../../../shared/repository/repo-kind'
 import { openPluginsFromShortcut } from '@/components/app-rail/open-plugins-shortcut'
 import { resolveActiveTabRenameTarget } from './active-tab-rename-target'
 import { createPluginsSettingsShortcutHandler } from './plugin-settings-shortcut-handler'
+import { dispatchDestinationSwitcher } from './destination-switcher-command'
 import type {
   KeybindingActionId,
   KeybindingContext,
@@ -97,7 +98,6 @@ export function createAppCommandHandlers(
     workspaceChromeActive
   } = state
   const floatingWorkspaceFocused = isFloatingWorkspacePanelFocused()
-  const rightSidebarRevealable = rightSidebarVisibility.canRevealRightSidebar(state)
   const claim = (actionId: KeybindingActionId, run: () => void): boolean => {
     input?.preventDefault()
     if (
@@ -123,7 +123,7 @@ export function createAppCommandHandlers(
     actionId: KeybindingActionId,
     tab: Parameters<AppShortcutActions['setRightSidebarTab']>[0]
   ): boolean =>
-    rightSidebarRevealable
+    rightSidebarVisibility.canRevealRightSidebar(state)
       ? claim(actionId, () => {
           actions.setRightSidebarTab(tab)
           actions.setRightSidebarOpen(true)
@@ -131,6 +131,7 @@ export function createAppCommandHandlers(
       : false
 
   return new Map<KeybindingActionId, () => boolean>([
+    ['workspace.switchDestinations', () => dispatchDestinationSwitcher(claim, input)],
     [
       'worktree.history.back',
       () => {
@@ -292,14 +293,14 @@ export function createAppCommandHandlers(
     [
       'sidebar.explorer.toggle',
       () =>
-        rightSidebarRevealable
+        rightSidebarVisibility.canRevealRightSidebar(state)
           ? claim('sidebar.explorer.toggle', () => actions.showRightSidebarFiles())
           : false
     ],
     [
       'sidebar.search.toggle',
       () =>
-        rightSidebarRevealable
+        rightSidebarVisibility.canRevealRightSidebar(state)
           ? claim('sidebar.search.toggle', () => actions.showRightSidebarSearch())
           : false
     ],

@@ -198,7 +198,15 @@ class GrabChordSession {
       )
     ) {
       const { key, code, alt, meta, control, shift } = input
-      const shortcut: BrowserPageTabShortcut = { key, code, alt, meta, control, shift }
+      const shortcut: BrowserPageTabShortcut = {
+        type: 'keyDown',
+        key,
+        code,
+        alt,
+        meta,
+        control,
+        shift
+      }
       renderer.send('ui:browserPageTabShortcut', shortcut)
     }
   }
