@@ -7,6 +7,24 @@ import { Callout } from '@/components/docs/prose'
 
 Once you have more than a handful of worktrees, navigation becomes the bottleneck. Orca ships two keyboard-first navigation tools.
 
+## Tab switcher (Ctrl-Tab)
+
+Hold **Ctrl** and press **Tab** to cycle through tabs only. Release Ctrl to select; **Shift-Tab** cycles backward. Tab order follows your recent-tab or sequential preference. A single tab does not open the list, even when bots or other workspaces exist.
+
+Use the arrow keys or select a row with the mouse while holding the shortcut. **Esc**, clicking outside the list, or leaving the window cancels; releasing Ctrl afterward does not navigate.
+
+## Switch bots and workspaces (Cmd-Option-K / Ctrl-Alt-K)
+
+Press **Cmd-Option-K** on macOS or **Ctrl-Alt-K** on Windows/Linux to open a separate search panel. With this default non-Tab shortcut, releasing modifiers leaves the panel open for **Enter** or mouse selection. Pressing the configured shortcut again cycles through the visible results without clearing the search.
+
+If you bind this action to a modifier plus **Tab** (for example, **Ctrl-Tab**), the first press opens the panel and highlights the second destination when the current destination is present; further presses cycle the filtered results, **Shift** reverses, and releasing the switching modifier selects the highlighted destination. If the current destination is absent, the first available result is highlighted. **Esc**, clicking outside, or leaving the window cancels without navigation on a later modifier release. The independently configured Tab switcher still contains only tabs.
+
+The highlighted destination stays fully visible as you cycle, use arrows, or change the search. The configured modifier shortcut works from the current Chat or text input without clicking elsewhere first; ordinary Tab navigation, editing keys, and IME composition remain with the input. Other modal dialogs still own the keyboard.
+
+Bots and workspaces share this list: the current destination comes first, followed by the most recently visited destinations. Bot recency follows visits to its Home workspace on the same host; unvisited destinations and recency ties use name, type, host, and unique identity as a stable fallback. Membership and order freeze for each opening, including while cycling or filtering. Only confirmed navigation records a visit; highlighting a row or canceling does not. Opening, closing, or selecting a tab does not independently reorder destinations. Bot Home folders appear as bots, not duplicate workspace rows; working workspaces remain available. Bot rows show their configured pictures; missing or unavailable pictures use the bot icon. Host labels distinguish same-name destinations on different machines.
+
+Bots reopen their last active chat in the owning window, like the bot sidebar. Workspaces use the sidebar's workspace activation and focus behavior. Opening either switcher closes the other without selecting its pending row. Both shortcuts are independently remappable under Settings → Shortcuts; the new default yields to a previously saved conflicting binding.
+
 ## Quick Open (Cmd-P)
 
 File search scoped to the current worktree. Type a fragment; Orca ranks by recency plus match score and opens the file in a new editor tab. A multi-part query matches across path segments, and a result that names a location opens the file there. An abandoned search is canceled so stale results do not land in the list. Result rows lead with the **filename** and truncate the parent directory when space is tight (hover for the full path). Gitignored files are included in results — they're surfaced as a second pass after tracked matches, so the files you frequently quick-open (build outputs, env files) stay reachable without polluting the top of the list.
