@@ -239,7 +239,7 @@ describe('recent switcher destinations', () => {
       ['bot', 'local']
     ])
     const visits = useAppStore.getState().lastVisitedAtByWorktreeId
-    publishBots([{ ...BOT, updatedAt: Date.now() + 10_000 }])
+    publishBots([{ ...BOT, updatedAt: 10_000 }])
     expect(identities()).toEqual([
       ['workspace', 'local'],
       ['bot', REMOTE],

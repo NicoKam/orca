@@ -48,7 +48,8 @@ export default function DestinationSwitcher(): React.JSX.Element {
   const value = filtered.some((item) => item.key === selectedKey)
     ? selectedKey
     : (filtered[0]?.key ?? '')
-  const visibility = useDestinationSwitcherVisibility(value, query)
+  const { listRef, selectedRowRef, onPointerMoveCapture, revealSelection } =
+    useDestinationSwitcherVisibility(value, query)
   const close = useCallback((): void => {
     closed.current = true
     const store = useAppStore.getState()
@@ -81,7 +82,7 @@ export default function DestinationSwitcher(): React.JSX.Element {
     keys,
     value,
     highlight: (key) => {
-      visibility.revealSelection()
+      revealSelection()
       setSelectedKey(key)
     },
     select,
@@ -113,8 +114,8 @@ export default function DestinationSwitcher(): React.JSX.Element {
         loop: true,
         value,
         onValueChange: setSelectedKey,
-        onKeyDownCapture: visibility.revealSelection,
-        onPointerMoveCapture: visibility.onPointerMoveCapture,
+        onKeyDownCapture: revealSelection,
+        onPointerMoveCapture,
         className: 'jump-palette-command'
       }}
     >
@@ -123,15 +124,12 @@ export default function DestinationSwitcher(): React.JSX.Element {
         placeholder={t('quickSwitcher.search', 'Search bots and workspaces...')}
         value={query}
         onValueChange={(next) => {
-          visibility.revealSelection()
+          revealSelection()
           setQuery(next)
           setSelectedKey('')
         }}
       />
-      <CommandList
-        ref={visibility.listRef}
-        className="max-h-[min(24rem,60vh)] scroll-pt-0 scroll-pb-0"
-      >
+      <CommandList ref={listRef} className="max-h-[min(24rem,60vh)] scroll-pt-0 scroll-pb-0">
         {filtered.length === 0 ? (
           <CommandEmpty>{t('quickSwitcher.noResults', 'No matching destinations')}</CommandEmpty>
         ) : null}
@@ -139,7 +137,7 @@ export default function DestinationSwitcher(): React.JSX.Element {
           <CommandItem
             key={item.key}
             value={item.key}
-            ref={item.key === value ? visibility.selectedRowRef : undefined}
+            ref={item.key === value ? selectedRowRef : undefined}
             onSelect={() => select(item.key)}
             data-current={item.isCurrent || undefined}
             aria-current={item.isCurrent ? 'location' : undefined}
