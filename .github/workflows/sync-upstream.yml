@@ -30,10 +30,14 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           show-progress: false
-      - name: Merge upstream and atomically update both source branches
+      - name: Preflight both branches without updating either remote
+        id: preflight
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          test "$(gh api repos/NicoKam/orca --jq '.parent.full_name == "stablyai/orca" and .parent.default_branch == "main" and .default_branch == "main"')" = true
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git remote add upstream https://github.com/stablyai/orca.git
@@ -41,10 +45,56 @@ jobs:
           git fetch --no-tags origin \
             refs/heads/main:refs/remotes/origin/main \
             refs/heads/NicoKam/bots-workspace-switcher:refs/remotes/origin/NicoKam/bots-workspace-switcher
+          {
+            echo "BEFORE_MAIN=$(git rev-parse refs/remotes/origin/main)"
+            echo "BEFORE_FEATURE=$(git rev-parse refs/remotes/origin/NicoKam/bots-workspace-switcher)"
+            echo "UPSTREAM_SHA=$(git rev-parse refs/remotes/upstream/main)"
+          } >> "$GITHUB_ENV"
           git switch --create sync-main refs/remotes/origin/main
           git merge --no-edit refs/remotes/upstream/main
           git switch --create sync-feature refs/remotes/origin/NicoKam/bots-workspace-switcher
-          git merge --no-edit sync-main
-          git push --atomic origin \
-            sync-main:refs/heads/main \
-            sync-feature:refs/heads/NicoKam/bots-workspace-switcher
+          git merge --no-edit refs/remotes/upstream/main
+      # Native sync is feature-first, not atomic; report both refs even on API failure.
+      - name: Sync the feature branch through the official fork API
+        id: feature
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/NicoKam/orca/merge-upstream -f branch=NicoKam/bots-workspace-switcher
+      - name: Sync main through the official fork API
+        id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/NicoKam/orca/merge-upstream -f branch=main
+      - name: Report both remote states and verify retained history and customizations
+        if: always() && steps.preflight.outcome == 'success'
+        shell: bash
+        env:
+          FEATURE_OUTCOME: ${{ steps.feature.outcome }}
+          MAIN_OUTCOME: ${{ steps.main.outcome }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin \
+            refs/heads/main:refs/remotes/origin/main \
+            refs/heads/NicoKam/bots-workspace-switcher:refs/remotes/origin/NicoKam/bots-workspace-switcher
+          after_main=$(git rev-parse refs/remotes/origin/main)
+          after_feature=$(git rev-parse refs/remotes/origin/NicoKam/bots-workspace-switcher)
+          {
+            echo "Upstream: $UPSTREAM_SHA"
+            echo '| Branch | Before | After | API outcome |'
+            echo '| --- | --- | --- | --- |'
+            echo "| main | $BEFORE_MAIN | $after_main | $MAIN_OUTCOME |"
+            echo "| NicoKam/bots-workspace-switcher | $BEFORE_FEATURE | $after_feature | $FEATURE_OUTCOME |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          git merge-base --is-ancestor "$BEFORE_MAIN" "$after_main"
+          git merge-base --is-ancestor "$BEFORE_FEATURE" "$after_feature"
+          if [ "$FEATURE_OUTCOME" != success ] || [ "$MAIN_OUTCOME" != success ]; then
+            echo '::error::Native sync failed or partially completed; the table shows each remote state. No rollback or force push was attempted.'
+            exit 1
+          fi
+          git merge-base --is-ancestor "$UPSTREAM_SHA" "$after_main"
+          git merge-base --is-ancestor "$UPSTREAM_SHA" "$after_feature"
+          git diff --exit-code sync-main refs/remotes/origin/main -- .github/workflows/sync-upstream.yml
+          git diff --exit-code sync-feature refs/remotes/origin/NicoKam/bots-workspace-switcher -- \
+            src/renderer/src/components/tab-bar/recent-switcher \
+            src/renderer/src/lib/app-commands/destination-switcher-command.ts \
+            src/shared/keybindings/held-tab-shortcut.ts
